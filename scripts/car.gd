@@ -84,8 +84,8 @@ func _physics_process(delta: float) -> void:
 		car_speed = move_toward(car_speed, 0.0, coast_decel * 1.8 * delta)
 	current_steer = move_toward(current_steer, steer, delta * 5.5)
 	if abs(car_speed) > 0.2:
-		var speed_factor := clamp(abs(car_speed) / 6.5, 0.25, 1.0)
-		var high_speed_damp := lerp(1.0, 0.62, clamp(abs(car_speed) / max_forward_speed, 0.0, 1.0))
+		var speed_factor: float = clamp(abs(car_speed) / 6.5, 0.25, 1.0)
+		var high_speed_damp: float = lerp(1.0, 0.62, clamp(abs(car_speed) / max_forward_speed, 0.0, 1.0))
 		rotation.y -= current_steer * turn_rate * high_speed_damp * delta * sign(car_speed) * speed_factor
 	var forward := -global_transform.basis.z
 	velocity.x = forward.x * car_speed
