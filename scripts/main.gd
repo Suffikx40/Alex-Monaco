@@ -90,7 +90,7 @@ func _build_city() -> void:
 				continue
 			_box(self, "Sidewalk", Vector3(x, 0.05, z), Vector3(18, 0.18, 18), Color(0.36, 0.38, 0.39), true)
 			var h := randf_range(7.0, 18.0)
-			var col := [Color(0.35,0.40,0.47), Color(0.48,0.43,0.37), Color(0.29,0.36,0.42)][randi_range(0,2)]
+			var col: Color = [Color(0.35,0.40,0.47), Color(0.48,0.43,0.37), Color(0.29,0.36,0.42)][randi_range(0,2)]
 			_box(self, "Building", Vector3(x + randf_range(-2,2), h * 0.5 + 0.15, z + randf_range(-2,2)), Vector3(randf_range(9,14), h, randf_range(9,14)), col, true)
 	for p in [Vector3(0,0,-90),Vector3(0,0,90),Vector3(-90,0,0),Vector3(90,0,0)]:
 		var size := Vector3(182,2,1.4) if abs(p.z) > 0 else Vector3(1.4,2,182)
@@ -258,7 +258,7 @@ func _create_hud() -> void:
 
 func _update_environment(delta: float) -> void:
 	time_of_day = fposmod(time_of_day + delta * 0.0025,1.0)
-	var daylight := clamp(0.18 + 0.82 * ((sin(time_of_day * TAU)+1.0)*0.5),0.12,1.0)
+	var daylight: float = clamp(0.18 + 0.82 * ((sin(time_of_day * TAU)+1.0)*0.5),0.12,1.0)
 	if world_env and world_env.environment:
 		world_env.environment.ambient_light_energy = 0.25 + daylight * 0.65
 	if sky_material:
