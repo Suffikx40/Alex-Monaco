@@ -11,8 +11,8 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 func _world_to_map(pos: Vector3) -> Vector2:
-	var nx := clamp((pos.x + WORLD_HALF) / (WORLD_HALF * 2.0), 0.03, 0.97)
-	var nz := clamp((pos.z + WORLD_HALF) / (WORLD_HALF * 2.0), 0.03, 0.97)
+	var nx: float = clamp((pos.x + WORLD_HALF) / (WORLD_HALF * 2.0), 0.03, 0.97)
+	var nz: float = clamp((pos.z + WORLD_HALF) / (WORLD_HALF * 2.0), 0.03, 0.97)
 	return Vector2(nx * size.x, nz * size.y)
 
 func _draw() -> void:
@@ -20,8 +20,8 @@ func _draw() -> void:
 	draw_rect(rect, Color(0.06, 0.09, 0.13, 0.84), true)
 	var road_color := Color(0.24, 0.28, 0.34, 0.95)
 	for p in [-60.0, -30.0, 0.0, 30.0, 60.0]:
-		var px := ((p + WORLD_HALF) / (WORLD_HALF * 2.0)) * size.x
-		var pz := ((p + WORLD_HALF) / (WORLD_HALF * 2.0)) * size.y
+		var px: float = ((p + WORLD_HALF) / (WORLD_HALF * 2.0)) * size.x
+		var pz: float = ((p + WORLD_HALF) / (WORLD_HALF * 2.0)) * size.y
 		draw_line(Vector2(0, pz), Vector2(size.x, pz), road_color, 4.0)
 		draw_line(Vector2(px, 0), Vector2(px, size.y), road_color, 4.0)
 	if not game:
