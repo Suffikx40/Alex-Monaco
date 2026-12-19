@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 		world_dir.y = 0.0
 		if world_dir.length() > 0.001:
 			world_dir = world_dir.normalized()
-			var move_speed := speed * clamp(input_vec.length(), 0.25, 1.0)
+			var move_speed: float = speed * clamp(input_vec.length(), 0.25, 1.0)
 			velocity.x = world_dir.x * move_speed
 			velocity.z = world_dir.z * move_speed
 			if visual_root:
