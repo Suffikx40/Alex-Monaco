@@ -32,7 +32,7 @@ func _process(delta: float) -> void:
 		if to_player.length() < 7.5 and to_player.length() > 0.01 and to_player.normalized().dot(dir) > 0.55:
 			blocked = true
 		elif main_ref.car:
-			var to_car := main_ref.car.global_position - global_position
+			var to_car: Vector3 = main_ref.car.global_position - global_position
 			to_car.y = 0.0
 			if to_car.length() < 8.0 and to_car.length() > 0.01 and to_car.normalized().dot(dir) > 0.55:
 				blocked = true
