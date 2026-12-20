@@ -20,30 +20,42 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Prepare export templates and Android debug keystore
+      - name: Prepare Android SDK, export templates and debug keystore
         shell: bash
         run: |
+          set -euxo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/lib/android-sdk}"
+          JAVA_HOME_PATH="/usr/lib/jvm/java-17-openjdk-amd64"
           mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config/godot" builds
+
+          # Godot's official templates may be preinstalled under the image's root HOME.
           if [ -d /root/.local/share/godot/export_templates ] && [ "$HOME" != "/root" ]; then
-            cp -rn /root/.local/share/godot/export_templates/* "$HOME/.local/share/godot/export_templates/" || true
+            cp -rn /root/.local/share/godot/export_templates/. "$HOME/.local/share/godot/export_templates/"
           fi
           if [ -d /root/.config/godot ] && [ "$HOME" != "/root" ]; then
-            cp -rn /root/.config/godot/* "$HOME/.config/godot/" || true
+            cp -rn /root/.config/godot/. "$HOME/.config/godot/" || true
           fi
+
+          test -x "$JAVA_HOME_PATH/bin/java"
+          test -x "$SDK_ROOT/cmdline-tools/cmdline-tools/bin/sdkmanager" || command -v sdkmanager
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/cmdline-tools/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
+
+          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses || true
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+
           KEYSTORE_PATH="$HOME/debug.keystore"
           if [ -f /root/debug.keystore ]; then KEYSTORE_PATH=/root/debug.keystore; fi
           if [ ! -f "$KEYSTORE_PATH" ]; then
             keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore "$KEYSTORE_PATH" -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
           fi
 
-          # The GitHub container overrides HOME, so explicitly configure the
-          # Android SDK/JDK paths in the Godot 4.3 editor settings for this HOME.
           cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
-          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
-          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          export/android/java_sdk_path = "$JAVA_HOME_PATH"
+          export/android/android_sdk_path = "$SDK_ROOT"
           export/android/debug_keystore = "$KEYSTORE_PATH"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
@@ -52,6 +64,12 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+          echo "Android SDK: $SDK_ROOT"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --list_installed
+          echo "Godot export templates:"
+          find "$HOME/.local/share/godot/export_templates" -maxdepth 2 -type f -print
+          test -n "$(find "$HOME/.local/share/godot/export_templates" -type f -name android_debug.apk -print -quit)"
 
       - name: Validate project and import resources
         run: godot --headless --editor --path . --quit
