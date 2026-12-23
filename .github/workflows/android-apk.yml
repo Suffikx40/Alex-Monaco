@@ -43,9 +43,9 @@ jobs:
           if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
 
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses || true
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platform-tools" "platforms;android-33" "build-tools;33.0.2"
-          test -s "$SDK_ROOT/platforms/android-33/android.jar"
-          test -x "$SDK_ROOT/build-tools/33.0.2/aapt"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          test -s "$SDK_ROOT/platforms/android-34/android.jar"
+          test -x "$SDK_ROOT/build-tools/34.0.0/aapt"
 
           KEYSTORE_PATH="$HOME/debug.keystore"
           if [ -f /root/debug.keystore ]; then KEYSTORE_PATH=/root/debug.keystore; fi
@@ -69,8 +69,8 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
 
           echo "Android SDK: $SDK_ROOT"
-          echo "Installed Android platform:"
-          ls -l "$SDK_ROOT/platforms/android-33/android.jar"
+          echo "Installed Android platform 34:"
+          ls -l "$SDK_ROOT/platforms/android-34/android.jar"
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --list_installed
           echo "Godot export templates:"
           find "$HOME/.local/share/godot/export_templates" -maxdepth 2 -type f -print
